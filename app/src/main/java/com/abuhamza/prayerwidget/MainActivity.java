@@ -1,10 +1,13 @@
 package com.abuhamza.prayerwidget;
 
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.Manifest;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -46,6 +49,23 @@ public class MainActivity extends AppCompatActivity {
         // Location Button
         findViewById(R.id.btn_settings).setOnClickListener(v -> {
             startActivity(new Intent(MainActivity.this, LocationActivity.class));
+        });
+        // TEMPORARY Phase 2 test code
+        if (Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                        != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+        }
+
+        findViewById(R.id.btn_test_alarm).setOnClickListener(v -> {
+            AlarmScheduler.scheduleTest(this, 60);
+            Toast.makeText(this, "Test alarm set for 1 minute from now", Toast.LENGTH_SHORT).show();
+        });
+
+        findViewById(R.id.btn_schedule_all).setOnClickListener(v -> {
+            new AlarmPrefs(this).setEnabled(true);
+            AlarmScheduler.rescheduleAll(this);
+            Toast.makeText(this, "Scheduling the next 14 days...", Toast.LENGTH_SHORT).show();
         });
     }
 
