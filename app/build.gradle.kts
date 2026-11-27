@@ -4,6 +4,10 @@ plugins {
 }
 
 android {
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+
     namespace = "com.abuhamza.prayerwidget"
     compileSdk {
         version = release(36) {

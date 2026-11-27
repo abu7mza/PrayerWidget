@@ -100,47 +100,7 @@ public class PrayerTimeManager {
     }
 
     private HashMap<String, String> parsePrayerTimesJson(String jsonResponse) {
-        try {
-            Gson gson = new Gson();
-            JsonObject response = gson.fromJson(jsonResponse, JsonObject.class);
-
-            if (response == null || !response.has("data")) {
-                Log.e(TAG, "Invalid API response");
-                return null;
-            }
-
-            JsonObject data = response.getAsJsonObject("data");
-            JsonObject timings = data.getAsJsonObject("timings");
-            JsonObject dateInfo = data.getAsJsonObject("date");
-
-            HashMap<String, String> prayerTimes = new HashMap<>();
-            // Prayer Times
-            prayerTimes.put("Fajr", timings.get("Fajr").getAsString().substring(0, 5));
-            prayerTimes.put("Shurouk", timings.get("Sunrise").getAsString().substring(0, 5));
-            prayerTimes.put("Dhuhr", timings.get("Dhuhr").getAsString().substring(0, 5));
-            prayerTimes.put("Asr", timings.get("Asr").getAsString().substring(0, 5));
-            prayerTimes.put("Maghrib", timings.get("Maghrib").getAsString().substring(0, 5));
-            prayerTimes.put("Isha", timings.get("Isha").getAsString().substring(0, 5));
-
-            // Dates (Hijri & Gregorian)
-            JsonObject hijri = dateInfo.getAsJsonObject("hijri");
-            String hijriString = hijri.get("day").getAsString() + " " +
-                    hijri.getAsJsonObject("month").get("en").getAsString() + " " +
-                    hijri.get("year").getAsString() + " AH"; // Use "ar" instead of "en" if you want Arabic text
-            prayerTimes.put("HijriDate", hijriString);
-
-            JsonObject gregorian = dateInfo.getAsJsonObject("gregorian");
-            String gregString = gregorian.getAsJsonObject("weekday").get("en").getAsString() + ", " +
-                    gregorian.get("day").getAsString() + " " +
-                    gregorian.getAsJsonObject("month").get("en").getAsString();
-            prayerTimes.put("GregorianDate", gregString);
-
-            return prayerTimes;
-
-        } catch (Exception e) {
-            Log.e(TAG, "Parsing error: " + e.getMessage());
-            return null;
-        }
+        return AladhanParser.parseDayResponse(jsonResponse);
     }
 
     public static String getTodayDateString() {
