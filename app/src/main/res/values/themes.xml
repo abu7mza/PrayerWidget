@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.PrayerWidget" parent="Theme.AppCompat.DayNight.NoActionBar">
+    <style name="Theme.PrayerWidget" parent="Theme.AppCompat.DayNight.NoActionBar" />
+
+    <!-- Bottom-sheet look for dialogs -->
+    <style name="SheetDialog" parent="Theme.AppCompat.Dialog">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@style/SheetAnimation</item>
+        <item name="android:windowMinWidthMajor">100%</item>
+        <item name="android:windowMinWidthMinor">100%</item>
+        <item name="android:backgroundDimAmount">0.6</item>
     </style>
-   </resources>
+
+    <style name="SheetAnimation">
+        <item name="android:windowEnterAnimation">@anim/sheet_in</item>
+        <item name="android:windowExitAnimation">@anim/sheet_out</item>
+    </style>
+</resources>

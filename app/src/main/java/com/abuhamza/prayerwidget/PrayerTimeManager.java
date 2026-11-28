@@ -3,6 +3,8 @@ package com.abuhamza.prayerwidget;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
+import java.util.Calendar;
+import java.util.Map;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -100,47 +102,7 @@ public class PrayerTimeManager {
     }
 
     private HashMap<String, String> parsePrayerTimesJson(String jsonResponse) {
-        try {
-            Gson gson = new Gson();
-            JsonObject response = gson.fromJson(jsonResponse, JsonObject.class);
-
-            if (response == null || !response.has("data")) {
-                Log.e(TAG, "Invalid API response");
-                return null;
-            }
-
-            JsonObject data = response.getAsJsonObject("data");
-            JsonObject timings = data.getAsJsonObject("timings");
-            JsonObject dateInfo = data.getAsJsonObject("date");
-
-            HashMap<String, String> prayerTimes = new HashMap<>();
-            // Prayer Times
-            prayerTimes.put("Fajr", timings.get("Fajr").getAsString().substring(0, 5));
-            prayerTimes.put("Shurouk", timings.get("Sunrise").getAsString().substring(0, 5));
-            prayerTimes.put("Dhuhr", timings.get("Dhuhr").getAsString().substring(0, 5));
-            prayerTimes.put("Asr", timings.get("Asr").getAsString().substring(0, 5));
-            prayerTimes.put("Maghrib", timings.get("Maghrib").getAsString().substring(0, 5));
-            prayerTimes.put("Isha", timings.get("Isha").getAsString().substring(0, 5));
-
-            // Dates (Hijri & Gregorian)
-            JsonObject hijri = dateInfo.getAsJsonObject("hijri");
-            String hijriString = hijri.get("day").getAsString() + " " +
-                    hijri.getAsJsonObject("month").get("en").getAsString() + " " +
-                    hijri.get("year").getAsString() + " AH"; // Use "ar" instead of "en" if you want Arabic text
-            prayerTimes.put("HijriDate", hijriString);
-
-            JsonObject gregorian = dateInfo.getAsJsonObject("gregorian");
-            String gregString = gregorian.getAsJsonObject("weekday").get("en").getAsString() + ", " +
-                    gregorian.get("day").getAsString() + " " +
-                    gregorian.getAsJsonObject("month").get("en").getAsString();
-            prayerTimes.put("GregorianDate", gregString);
-
-            return prayerTimes;
-
-        } catch (Exception e) {
-            Log.e(TAG, "Parsing error: " + e.getMessage());
-            return null;
-        }
+        return AladhanParser.parseDayResponse(jsonResponse);
     }
 
     public static String getTodayDateString() {
@@ -151,5 +113,71 @@ public class PrayerTimeManager {
     public void clearCache() {
         cachePrefs.edit().clear().apply();
         Log.d(TAG, "Cache cleared");
+    }
+
+    // Call on a background thread. Returns how many of the next `days` days are cached.
+    public int prefetchRange(int days) {
+        Calendar start = Calendar.getInstance();
+        Calendar end = (Calendar) start.clone();
+        end.add(Calendar.DAY_OF_YEAR, days - 1);
+
+        fetchMonth(start.get(Calendar.YEAR), start.get(Calendar.MONTH) + 1);
+        if (end.get(Calendar.MONTH) != start.get(Calendar.MONTH)) {
+            fetchMonth(end.get(Calendar.YEAR), end.get(Calendar.MONTH) + 1);
+        }
+
+        SimpleDateFormat sdf = new SimpleDateFormat("dd-MM-yyyy", Locale.US);
+        Calendar day = (Calendar) start.clone();
+        int cached = 0;
+        for (int i = 0; i < days; i++) {
+            if (cachePrefs.contains(CACHE_KEY + sdf.format(day.getTime()))) cached++;
+            day.add(Calendar.DAY_OF_YEAR, 1);
+        }
+        Log.d(TAG, "Prefetch: " + cached + "/" + days + " days cached");
+        return cached;
+    }
+
+    private void fetchMonth(int year, int month) {
+        try {
+            SharedPreferences locPrefs = context.getSharedPreferences("location_prefs", Context.MODE_PRIVATE);
+            String url;
+            if ("gps".equals(locPrefs.getString("input_mode", "manual"))) {
+                float lat = locPrefs.getFloat("lat", 30.0056f);
+                float lng = locPrefs.getFloat("lng", 31.4778f);
+                url = String.format(Locale.US,
+                        "https://api.aladhan.com/v1/calendar/%d/%d?latitude=%f&longitude=%f&method=%d",
+                        year, month, lat, lng, METHOD);
+            } else {
+                String displayLoc = locPrefs.getString("display_location", "New Cairo City, Egypt");
+                String[] parts = displayLoc.split(",");
+                String city = URLEncoder.encode(parts[0].trim(), "UTF-8");
+                String country = URLEncoder.encode(parts.length > 1 ? parts[1].trim() : "", "UTF-8");
+                url = String.format(Locale.US,
+                        "https://api.aladhan.com/v1/calendarByCity/%d/%d?city=%s&country=%s&method=%d",
+                        year, month, city, country, METHOD);
+            }
+            Log.d(TAG, "Prefetching: " + url);
+
+            Request request = new Request.Builder().url(url).build();
+            try (Response response = httpClient.newCall(request).execute()) {
+                if (response.isSuccessful() && response.body() != null) {
+                    Map<String, String> perDay = AladhanParser.splitCalendar(response.body().string());
+                    SharedPreferences.Editor editor = cachePrefs.edit();
+                    for (Map.Entry<String, String> e : perDay.entrySet()) {
+                        editor.putString(CACHE_KEY + e.getKey(), e.getValue());
+                    }
+                    editor.apply();
+                } else {
+                    Log.e(TAG, "Calendar API error: " + response.code());
+                }
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Calendar fetch failed: " + e.getMessage());
+        }
+    }
+
+    public HashMap<String, String> getCachedPrayerTimes(String dateString) {
+        String cached = cachePrefs.getString(CACHE_KEY + dateString, null);
+        return cached == null ? null : parsePrayerTimesJson(cached);
     }
 }

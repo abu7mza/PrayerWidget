@@ -160,5 +160,6 @@ public class LocationActivity extends AppCompatActivity {
                 .getAppWidgetIds(new ComponentName(getApplication(), PrayerWidget.class));
         intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
         sendBroadcast(intent);
+        AlarmScheduler.rescheduleAll(this); // alarms follow the new location too
     }
 }
