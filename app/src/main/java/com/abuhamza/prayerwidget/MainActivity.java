@@ -15,12 +15,30 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 
 import java.util.Calendar;
 import java.util.HashMap;
 import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
+
+    private final ActivityResultLauncher<String[]> pickSound =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri == null) return;
+                getContentResolver().takePersistableUriPermission(
+                        uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                new AlarmPrefs(this).setSoundUri(uri.toString());
+                Toast.makeText(this, "Alarm sound saved", Toast.LENGTH_SHORT).show();
+            });
+
+    private void rescheduleWithToast() {
+        new Thread(() -> {
+            String summary = AlarmScheduler.rescheduleAllBlocking(getApplicationContext());
+            runOnUiThread(() -> Toast.makeText(this, summary, Toast.LENGTH_LONG).show());
+        }).start();
+    }
 
     private TextView tvMainTimer, tvStatusLabel, tvGregorian, tvHijri;
     private LinearLayout prayerListContainer;
@@ -63,10 +81,46 @@ public class MainActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.btn_schedule_all).setOnClickListener(v -> {
-            new AlarmPrefs(this).setEnabled(true);
-            AlarmScheduler.rescheduleAll(this);
-            Toast.makeText(this, "Scheduling the next 14 days...", Toast.LENGTH_SHORT).show();
+            AlarmStore store = new AlarmStore(this);
+            for (Alarm old : store.getAll()) {
+                AlarmScheduler.cancelAlarm(this, old.id);
+                store.delete(old.id);
+            }
+            for (int mins : new int[]{10, 20}) {
+                Alarm a = new Alarm();
+                a.label = mins + " min before Fajr";
+                a.type = Alarm.TYPE_FAJR;
+                a.offsetMinutes = mins;
+                a.repeatMask = Alarm.EVERY_DAY;
+                store.add(a);
+            }
+            rescheduleWithToast();
         });
+
+        findViewById(R.id.btn_clear_alarms).setOnClickListener(v -> {
+            AlarmStore store = new AlarmStore(this);
+            for (Alarm old : store.getAll()) {
+                AlarmScheduler.cancelAlarm(this, old.id);
+                store.delete(old.id);
+            }
+            Toast.makeText(this, "All alarms deleted", Toast.LENGTH_SHORT).show();
+        });
+
+        findViewById(R.id.btn_fixed_test).setOnClickListener(v -> {
+            Calendar c = Calendar.getInstance();
+            c.add(Calendar.MINUTE, 2);
+            Alarm a = new Alarm();
+            a.label = "Fixed test";
+            a.type = Alarm.TYPE_FIXED;
+            a.hour = c.get(Calendar.HOUR_OF_DAY);
+            a.minute = c.get(Calendar.MINUTE);
+            a.repeatMask = 0; // one-time
+            new AlarmStore(this).add(a);
+            rescheduleWithToast();
+        });
+
+        findViewById(R.id.btn_pick_sound).setOnClickListener(v ->
+                pickSound.launch(new String[]{"audio/*"}));
     }
 
     @Override

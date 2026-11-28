@@ -10,10 +10,11 @@ public class AlarmPrefs {
         p = context.getSharedPreferences("alarm_prefs", Context.MODE_PRIVATE);
     }
 
-    public boolean isEnabled() { return p.getBoolean("enabled", false); }
-    public void setEnabled(boolean v) { p.edit().putBoolean("enabled", v).apply(); }
+    // Default sound for alarms that don't have their own (null = phone's alarm tone)
+    public String getSoundUri() { return p.getString("sound_uri", null); }
+    public void setSoundUri(String uri) { p.edit().putString("sound_uri", uri).apply(); }
 
-    // Minutes before Fajr that the alarm rings (0 = at Fajr)
-    public int getOffsetMinutes() { return p.getInt("offset_min", 0); }
-    public void setOffsetMinutes(int m) { p.edit().putInt("offset_min", m).apply(); }
+    // TEMP default of 1 for testing; make it 5 once the settings UI exists
+    public int getSnoozeMinutes() { return p.getInt("snooze_min", 1); }
+    public void setSnoozeMinutes(int m) { p.edit().putInt("snooze_min", m).apply(); }
 }
