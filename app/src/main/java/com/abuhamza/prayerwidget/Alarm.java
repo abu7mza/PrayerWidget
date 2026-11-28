@@ -19,4 +19,28 @@ public class Alarm {
     public boolean repeatsOn(int calendarDow) {
         return (repeatMask & (1 << ((calendarDow + 5) % 7))) != 0;
     }
+
+    public String repeatSummary() {
+        if (repeatMask == 0) return "Once";
+        if (repeatMask == EVERY_DAY) return "Every day";
+        if (repeatMask == 31) return "Weekdays";
+        if (repeatMask == 96) return "Weekends";
+        String[] names = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 7; i++) {
+            if ((repeatMask & (1 << i)) != 0) {
+                if (sb.length() > 0) sb.append(", ");
+                sb.append(names[i]);
+            }
+        }
+        return sb.toString();
+    }
+
+    // Text for the "follows Fajr" pill, or null for fixed-time alarms
+    public String pillText() {
+        if (type != TYPE_FAJR) return null;
+        return offsetMinutes == 0
+                ? "Follows Fajr · at Fajr"
+                : "Follows Fajr · " + offsetMinutes + " min before";
+    }
 }

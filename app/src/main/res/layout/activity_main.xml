@@ -1,139 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="#09090B">
+    android:background="@color/bg"
+    android:orientation="vertical">
 
-    <RelativeLayout
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/pager"
         android:layout_width="match_parent"
-        android:layout_height="60dp"
-        android:layout_marginTop="32dp"
-        android:paddingHorizontal="16dp">
+        android:layout_height="0dp"
+        android:layout_weight="1" />
 
-
-        <ImageButton
-            android:id="@+id/btn_settings"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_centerVertical="true"
-            android:layout_alignParentEnd="true"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@android:drawable/ic_menu_mylocation"
-            app:tint="#FAFAFA" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_centerInParent="true"
-            android:text="Prayer Times"
-            android:textColor="#FAFAFA"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-    </RelativeLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:paddingBottom="32dp"
-        android:paddingTop="24dp">
-
-        <TextView
-            android:id="@+id/tv_status_label"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Time left for Fajr"
-            android:textColor="#A1A1AA"
-            android:textSize="16sp" />
-
-        <TextView
-            android:id="@+id/tv_main_timer"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="00:00:00"
-            android:textColor="#FAFAFA"
-            android:textSize="64sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tv_gregorian_date"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textColor="#FAFAFA"
-            android:textSize="14sp" />
-
-        <TextView
-            android:id="@+id/tv_hijri_date"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textColor="#A1A1AA"
-            android:textSize="14sp" />
-    </LinearLayout>
-
-    <Button
-        android:id="@+id/btn_test_alarm"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginBottom="8dp"
-        android:backgroundTint="#27272A"
-        android:textColor="#FAFAFA"
-        android:text="TEMP: test alarm in 1 minute" />
-
-    <Button
-        android:id="@+id/btn_schedule_all"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginBottom="8dp"
-        android:backgroundTint="#27272A"
-        android:textColor="#FAFAFA"
-        android:text="TEMP: reset to 10 &amp; 20 min alarms" />
-
-    <Button
-        android:id="@+id/btn_clear_alarms"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginBottom="8dp"
-        android:backgroundTint="#27272A"
-        android:textColor="#FAFAFA"
-        android:text="TEMP: delete all alarms" />
-
-    <Button
-        android:id="@+id/btn_fixed_test"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginBottom="8dp"
-        android:backgroundTint="#27272A"
-        android:textColor="#FAFAFA"
-        android:text="TEMP: fixed one-time alarm in 2 min" />
-
-    <Button
-        android:id="@+id/btn_pick_sound"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginBottom="8dp"
-        android:backgroundTint="#27272A"
-        android:textColor="#FAFAFA"
-        android:text="TEMP: choose alarm sound" />
-
-    <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent">
-
-        <LinearLayout
-            android:id="@+id/prayer_list_container"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="16dp"
-            android:paddingBottom="24dp" />
-    </ScrollView>
+    <include layout="@layout/view_bottom_bar" />
 </LinearLayout>

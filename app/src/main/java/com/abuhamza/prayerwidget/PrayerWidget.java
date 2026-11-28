@@ -33,6 +33,7 @@ public class PrayerWidget extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
+        AlarmScheduler.rescheduleIfNeeded(context);
         // Just trigger the task for each widget
         for (int appWidgetId : appWidgetIds) {
             new UpdateWidgetTask(context, appWidgetManager, appWidgetId).execute();

@@ -175,4 +175,9 @@ public class PrayerTimeManager {
             Log.e(TAG, "Calendar fetch failed: " + e.getMessage());
         }
     }
+
+    public HashMap<String, String> getCachedPrayerTimes(String dateString) {
+        String cached = cachePrefs.getString(CACHE_KEY + dateString, null);
+        return cached == null ? null : parsePrayerTimesJson(cached);
+    }
 }

@@ -13,6 +13,8 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import android.content.SharedPreferences;
+import android.provider.Settings;
 
 public class AlarmScheduler {
     private static final String TAG = "AlarmScheduler";
@@ -32,6 +34,26 @@ public class AlarmScheduler {
             this.requestCode = requestCode;
             this.trigger = trigger;
         }
+    }
+
+    private static int bootCount(Context context) {
+        return Settings.Global.getInt(context.getContentResolver(), Settings.Global.BOOT_COUNT, -1);
+    }
+
+    private static void recordReschedule(Context context) {
+        context.getSharedPreferences("alarm_prefs", Context.MODE_PRIVATE).edit()
+                .putLong("last_reschedule", System.currentTimeMillis())
+                .putInt("last_boot", bootCount(context))
+                .apply();
+    }
+
+    // Cheap safety net for places that run often (widget refreshes, opening the app):
+// reschedules only after a reboot, or if it hasn't happened for 12 hours.
+    public static void rescheduleIfNeeded(Context context) {
+        SharedPreferences sp = context.getSharedPreferences("alarm_prefs", Context.MODE_PRIVATE);
+        boolean rebooted = bootCount(context) != sp.getInt("last_boot", -2);
+        boolean stale = System.currentTimeMillis() - sp.getLong("last_reschedule", 0) > 12 * 3600_000L;
+        if (rebooted || stale) rescheduleAll(context);
     }
 
     // Safe from the main thread: the work runs on a background thread.
@@ -94,6 +116,8 @@ public class AlarmScheduler {
                 next = Math.min(next, p.trigger);
             }
         }
+
+        recordReschedule(context);
 
         if (count == 0) return "No alarms scheduled";
         return count + " alarms scheduled. Next: "
