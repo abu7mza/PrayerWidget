@@ -100,7 +100,7 @@ public class PrayerFragment extends Fragment {
 
             View row = inflater.inflate(R.layout.item_prayer_row, prayerListContainer, false);
             ((TextView) row.findViewById(R.id.row_name)).setText(PRAYER_NAMES[i]);
-            ((TextView) row.findViewById(R.id.row_time)).setText(currentTimes.get(key));
+            ((TextView) row.findViewById(R.id.row_time)).setText(TimeFormat.to12h(currentTimes.get(key)));
             row.setOnClickListener(v -> selectPrayer(key));
 
             rowViews[i] = row;
@@ -125,8 +125,11 @@ public class PrayerFragment extends Fragment {
         selectedPrayerKey = key;
         for (int i = 0; i < PRAYER_KEYS.length; i++) {
             if (rowViews[i] == null) continue;
-            rowViews[i].setBackgroundColor(PRAYER_KEYS[i].equals(key)
-                    ? Color.parseColor("#27272A") : Color.TRANSPARENT);
+            if (PRAYER_KEYS[i].equals(key)) {
+                rowViews[i].setBackgroundResource(R.drawable.row_selected_bg);
+            } else {
+                rowViews[i].setBackground(null);
+            }
         }
         updateTimerUI();
     }

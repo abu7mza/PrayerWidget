@@ -92,7 +92,7 @@ public class AlarmScheduler {
                 String fajr = null;
                 if (a.type == Alarm.TYPE_FAJR) {
                     HashMap<String, String> times =
-                            manager.getPrayerTimes(dateFmt.format(day.getTime()));
+                            manager.getCachedPrayerTimes(dateFmt.format(day.getTime()));
                     if (times == null) continue;
                     fajr = times.get("Fajr");
                 }

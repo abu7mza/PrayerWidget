@@ -88,7 +88,7 @@ public class PrayerWidget extends AppWidgetProvider {
                     views.setTextViewText(R.id.prayer_name, state.currentPrayerName);
 
                     // THIS IS THE FIX: Show the actual time instead of "Passed"
-                    views.setTextViewText(R.id.prayer_time, state.currentPrayerTime);
+                    views.setTextViewText(R.id.prayer_time, TimeFormat.to12h(state.currentPrayerTime));
 
                     views.setTextViewText(R.id.status_label, "Time passed");
 
@@ -105,7 +105,7 @@ public class PrayerWidget extends AppWidgetProvider {
                 } else {
                     // STATE: UPCOMING (Counting DOWN to Adhan)
                     views.setTextViewText(R.id.prayer_name, state.nextPrayerName);
-                    views.setTextViewText(R.id.prayer_time, state.nextPrayerTime);
+                    views.setTextViewText(R.id.prayer_time, TimeFormat.to12h(state.nextPrayerTime));
                     views.setTextViewText(R.id.status_label, "Time for Adhan");
 
                     long base = SystemClock.elapsedRealtime() + (state.timeUntilNextSec * 1000);
