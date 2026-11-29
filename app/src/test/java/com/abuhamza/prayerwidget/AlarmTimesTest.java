@@ -69,4 +69,24 @@ public class AlarmTimesTest {
         assertFalse(a.repeatsOn(Calendar.SATURDAY));
         assertFalse(a.repeatsOn(Calendar.SUNDAY));
     }
+
+    @Test
+    public void offsetAfterFajrAddsMinutes() {
+        Calendar d = day(2026, Calendar.NOVEMBER, 28);
+        assertEquals("05:01", hm(AlarmTimes.triggerMillis(fajrAlarm(-10), d, "04:51")));
+        assertEquals("04:51", hm(AlarmTimes.triggerMillis(fajrAlarm(0), d, "04:51")));
+    }
+
+    @Test
+    public void afterOffsetCanCrossMidnightForward() {
+        assertEquals("00:05", hm(AlarmTimes.triggerMillis(
+                fajrAlarm(-10), day(2026, Calendar.NOVEMBER, 28), "23:55")));
+    }
+
+    @Test
+    public void pillTextShowsDirection() {
+        assertEquals("Follows Fajr · 10 min after", fajrAlarm(-10).pillText());
+        assertEquals("Follows Fajr · 20 min before", fajrAlarm(20).pillText());
+        assertEquals("Follows Fajr · at Fajr", fajrAlarm(0).pillText());
+    }
 }

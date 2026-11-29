@@ -15,6 +15,6 @@ public class AlarmPrefs {
     public void setSoundUri(String uri) { p.edit().putString("sound_uri", uri).apply(); }
 
     // TEMP default of 1 for testing; make it 5 once the settings UI exists
-    public int getSnoozeMinutes() { return p.getInt("snooze_min", 1); }
+    public int getSnoozeMinutes() { return p.getInt("snooze_min", 5); }
     public void setSnoozeMinutes(int m) { p.edit().putInt("snooze_min", m).apply(); }
 }

@@ -20,6 +20,10 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.NumberPicker;
 import android.widget.TextView;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.os.Build;
+import android.util.TypedValue;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -63,10 +67,10 @@ public class AlarmEditorSheet extends DialogFragment {
 
     private TextView modeFixed, modeFajr, preview;
     private TextView repeatValue, soundValue, soundReset;
-    private TextView offsetDirection;
+    private TextView dirBefore, dirAfter;
 
-    private NumberPicker pickerHour, pickerMinute;
-    private NumberPicker pickerAmPm, pickerOffset;
+    private WheelPicker pickerHour, pickerMinute;
+    private WheelPicker pickerAmPm, pickerOffset;
 
     private EditText editLabel;
 
@@ -133,7 +137,8 @@ public class AlarmEditorSheet extends DialogFragment {
         soundValue = root.findViewById(R.id.sound_value);
         soundReset = root.findViewById(R.id.sound_reset);
 
-        offsetDirection = root.findViewById(R.id.offset_direction);
+        dirBefore = root.findViewById(R.id.dir_before);
+        dirAfter = root.findViewById(R.id.dir_after);
 
         editLabel = root.findViewById(R.id.edit_label);
 
@@ -172,12 +177,8 @@ public class AlarmEditorSheet extends DialogFragment {
         modeFajr.setOnClickListener(v -> setMode(true, true));
 
         // Toggle between before and after Fajr.
-        offsetDirection.setOnClickListener(v -> {
-            afterFajr = !afterFajr;
-
-            bindOffsetDirection();
-            updatePreview();
-        });
+        dirBefore.setOnClickListener(v -> setDirection(false));
+        dirAfter.setOnClickListener(v -> setDirection(true));
 
         pickerOffset.setOnValueChangedListener(
                 (p, oldVal, newVal) -> updatePreview()
@@ -282,26 +283,14 @@ public class AlarmEditorSheet extends DialogFragment {
                         : 10
         );
 
-        for (NumberPicker p : new NumberPicker[]{
-                pickerHour,
-                pickerMinute,
-                pickerAmPm,
-                pickerOffset
-        }) {
-            stylePicker(p);
-        }
     }
 
-    private void setDisplayed(NumberPicker p, String[] values) {
+    private void setDisplayed(WheelPicker p, String[] values) {
         p.setMinValue(0);
         p.setMaxValue(values.length - 1);
         p.setDisplayedValues(values);
     }
 
-    private void stylePicker(NumberPicker p) {
-        // Prevent the keyboard from appearing when interacting with the picker.
-        p.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
-    }
 
     private int selectedHour24() {
 
@@ -318,18 +307,14 @@ public class AlarmEditorSheet extends DialogFragment {
     // ---------- Fajr direction ----------
 
     private void bindOffsetDirection() {
+        styleMode(dirBefore, !afterFajr);
+        styleMode(dirAfter, afterFajr);
+    }
 
-        offsetDirection.setText(
-                afterFajr
-                        ? "min after Fajr"
-                        : "min before Fajr"
-        );
-
-        offsetDirection.setContentDescription(
-                afterFajr
-                        ? "Alarm rings minutes after Fajr. Tap to switch to before Fajr."
-                        : "Alarm rings minutes before Fajr. Tap to switch to after Fajr."
-        );
+    private void setDirection(boolean after) {
+        afterFajr = after;
+        bindOffsetDirection();
+        updatePreview();
     }
 
     // ---------- mode switch ----------
